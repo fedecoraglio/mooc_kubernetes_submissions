@@ -106,9 +106,24 @@ const server = http.createServer(async (req, res) => {
             ? data.text.trim()
             : '';
 
-        if (!text || text.length > TODO_MAX_LENGTH) {
+
+        if (!text) {
             return sendJson(res, 400, {
-                error: `Todo must contain 1-${TODO_MAX_LENGTH} characters`
+                error: 'Todo cannot be empty'
+            });
+        }
+
+        if (text.length > TODO_MAX_LENGTH) {
+            console.warn(JSON.stringify({
+                level: 'WARN',
+                event: 'TODO_REJECTED',
+                reason: 'MAX_LENGTH_EXCEEDED',
+                actualLength: text.length,
+                maxLength: TODO_MAX_LENGTH
+            }));
+
+            return sendJson(res, 400, {
+                error: `Todo must not exceed ${TODO_MAX_LENGTH} characters`
             });
         }
 
