@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../manifests
+  - loadbalancer.yml
+
+patches:
+  - path: postgres-storage-patch.yml
+    target:
+      kind: StatefulSet
+      name: ping-pong-postgres
+      namespace: exercises
+
+images:
+  - name: ping-pong
+    newName: ghcr.io/fedecoraglio/mooc-ping-pong
+    newTag: "1.3"

@@ -1,0 +1,41 @@
+name: Publish Ping Pong Docker Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ping_pong/**'
+      - '.github/workflows/ping-pong-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ./ping_pong
+          push: true
+          tags: ghcr.io/fedecoraglio/mooc-ping-pong:1.3
+          labels: |
+            org.opencontainers.image.source=https://github.com/fedecoraglio/mooc_kubernetes_submissions
