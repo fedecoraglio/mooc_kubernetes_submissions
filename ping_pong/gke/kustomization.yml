@@ -12,6 +12,12 @@ patches:
       name: ping-pong-postgres
       namespace: exercises
 
+  - path: service-neg-patch.yml
+    target:
+      kind: Service
+      name: ping-pong-svc
+      namespace: exercises
+
 images:
   - name: ping-pong
     newName: ghcr.io/fedecoraglio/mooc-ping-pong

@@ -1,4 +1,3 @@
-
 const http = require('node:http');
 const { Pool } = require('pg');
 
@@ -31,15 +30,15 @@ pool.on('error', error => {
 async function initializeDatabase() {
     await pool.query(`
         CREATE TABLE IF NOT EXISTS ping_pong_counter (
-            id INTEGER PRIMARY KEY,
-            value BIGINT NOT NULL DEFAULT 0
+                                                         id INTEGER PRIMARY KEY,
+                                                         value BIGINT NOT NULL DEFAULT 0
         )
     `);
 
     await pool.query(`
         INSERT INTO ping_pong_counter (id, value)
         VALUES (1, 0)
-        ON CONFLICT (id) DO NOTHING
+            ON CONFLICT (id) DO NOTHING
     `);
 
     console.log('Database initialized');
@@ -47,13 +46,23 @@ async function initializeDatabase() {
 
 const server = http.createServer(async (req, res) => {
     try {
+        // Health check for GKE Ingress
+        if (req.method === 'GET' && req.url === '/') {
+            res.writeHead(200, {
+                'Content-Type': 'text/plain'
+            });
+
+            res.end('OK');
+            return;
+        }
+
         // Increment counter atomically
         if (req.method === 'GET' && req.url === '/pingpong') {
             const result = await pool.query(`
                 UPDATE ping_pong_counter
                 SET value = value + 1
                 WHERE id = 1
-                RETURNING value - 1 AS previous_count
+                    RETURNING value - 1 AS previous_count
             `);
 
             const count = result.rows[0].previous_count;

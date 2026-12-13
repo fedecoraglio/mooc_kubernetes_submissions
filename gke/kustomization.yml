@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../ping_pong/gke
+  - ../log_output/gke
+  - ingress.yml
+
+patches:
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ping-pong-public
+        namespace: exercises
+      $patch: delete
+
+images:
+  - name: log-output
+    newName: ghcr.io/fedecoraglio/mooc-log-output
+    newTag: "1.5"
