@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../ping_pong/gke
+  - ../../log_output/gke
+  - gateway-api.yml
+  - httproute.yml
+
+patches:
+  # Remove the LoadBalancer from exercise 3.1
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ping-pong-public
+        namespace: exercises
+      $patch: delete
+
+  # Remove Ingress-specific NEG annotations
+  - target:
+      kind: Service
+      name: ping-pong-svc|log-output-svc
+      namespace: exercises
+    patch: |-
+      - op: remove
+        path: /metadata/annotations/cloud.google.com~1neg
+
+images:
+  - name: log-output
+    newName: ghcr.io/fedecoraglio/mooc-log-output
+    newTag: "1.5"
