@@ -46,8 +46,10 @@ async function initializeDatabase() {
 
 const server = http.createServer(async (req, res) => {
     try {
-        // Health check for GKE Ingress
-        if (req.method === 'GET' && req.url === '/') {
+        // Health check without modifying the counter
+        if (req.method === 'GET' && req.url === '/healthz') {
+            await pool.query('SELECT 1');
+
             res.writeHead(200, {
                 'Content-Type': 'text/plain'
             });
@@ -57,7 +59,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         // Increment counter atomically
-        if (req.method === 'GET' && req.url === '/pingpong') {
+        if (req.method === 'GET' && req.url === '/') {
             const result = await pool.query(`
                 UPDATE ping_pong_counter
                 SET value = value + 1
@@ -75,7 +77,7 @@ const server = http.createServer(async (req, res) => {
             return;
         }
 
-        // Get current counter
+        // Get current counter without incrementing
         if (req.method === 'GET' && req.url === '/count') {
             const result = await pool.query(`
                 SELECT value
@@ -83,11 +85,13 @@ const server = http.createServer(async (req, res) => {
                 WHERE id = 1
             `);
 
+            const count = result.rows[0].value;
+
             res.writeHead(200, {
                 'Content-Type': 'text/plain'
             });
 
-            res.end(String(result.rows[0].value));
+            res.end(String(count));
             return;
         }
 
@@ -97,7 +101,10 @@ const server = http.createServer(async (req, res) => {
     } catch (error) {
         console.error('Database operation failed:', error);
 
-        res.writeHead(503);
+        res.writeHead(503, {
+            'Content-Type': 'text/plain'
+        });
+
         res.end('Database unavailable');
     }
 });

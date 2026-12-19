@@ -36,6 +36,6 @@ jobs:
         with:
           context: ./ping_pong
           push: true
-          tags: ghcr.io/fedecoraglio/mooc-ping-pong:1.3
+          tags: ghcr.io/fedecoraglio/mooc-ping-pong:1.4
           labels: |
             org.opencontainers.image.source=https://github.com/fedecoraglio/mooc_kubernetes_submissions

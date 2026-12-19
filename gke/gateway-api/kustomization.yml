@@ -6,6 +6,7 @@ resources:
   - ../../log_output/gke
   - gateway-api.yml
   - httproute.yml
+  - ping-pong-healthcheck.yml
 
 patches:
   # Remove the LoadBalancer from exercise 3.1
@@ -30,3 +31,6 @@ images:
   - name: log-output
     newName: ghcr.io/fedecoraglio/mooc-log-output
     newTag: "1.5"
+
+  - name: ghcr.io/fedecoraglio/mooc-ping-pong
+    newTag: "1.4"

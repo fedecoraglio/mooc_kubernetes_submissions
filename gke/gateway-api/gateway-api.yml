@@ -12,3 +12,9 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
+  resources:
+    - ../../ping_pong/gke
+    - ../../log_output/gke
+    - gateway-api.yml
+    - httproute.yml
+    - ping-pong-healthcheck.yml
